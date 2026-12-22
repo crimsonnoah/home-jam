@@ -41,11 +41,11 @@ function part(){
 const GL_='#26324a',DK='#24212e',SV='#d5dae2',LT='#fff3c4',RD='#e5323f';
 function wheels(p,zs,R,x,w,o={}){for(const z of zs)for(const s of[-1,1]){const X=typeof x=='function'?x(z):x;p.side(s*X,R,z,R,w,'#24222c',{g:.18});p.side(s*(X+w*.5),R,z,R*.66,w*.6,o.rim||'#a9afbc',{g:.9});p.side(s*(X+w*.62),R,z,R*.56,w*.55,o.hub||SV,{g:.9});p.side(s*(X+w*1.02),R,z,R*.2,w*.26,o.cap||'#8f97a5',{g:.9,nu:6,nv:12})}}
 /* 贴在车壳 q 上的零件：形状在平面上量，深浅跟着车壳走 */
-const onF=(p,q,x,y,rx,ry,h,c,o)=>p.put((X,Y,Z)=>{const u=x+X*rx,v=y+Y*ry;return[u,v,q.F(u,v)+Z*h]},c,{a:.4,b:1,nu:10,nv:24,g:.9,...o});
+const onF=(p,q,x,y,rx,ry,h,c,o)=>p.put((X,Y,Z)=>{const u=x+X*rx,v=y+Y*ry;return[u,v,Math.max(q.F(u,v),q.F(x,y)-(o?.dip??9))+Z*h]},c,{a:.4,b:1,nu:10,nv:24,g:.9,...o});
 const onK=(p,q,x,y,rx,ry,h,c,o)=>p.put((X,Y,Z)=>{const u=x+X*rx,v=y+Y*ry;return[u,v,q.K(u,v)-Z*h]},c,{a:.4,b:1,nu:10,nv:24,g:.9,...o});
 const onS=(p,q,s,y,z,ry,rz,h,c,o)=>p.put((X,Y,Z)=>{const v=y+Y*ry,w=z+X*rz;return[s*(q.S(v,w)+Z*h),v,w]},c,{a:.3,b:.34,nu:8,nv:28,g:.9,...o});
 const onT=(p,q,x,z,rx,rz,h,c,o)=>p.put((X,Y,Z)=>{const u=x+X*rx,w=z+Y*rz;return[u,q.T(u,w)+Z*h,w]},c,{a:.3,b:.5,nu:8,nv:28,g:.9,...o});
-const lamps=(p,q,x,y,r,o={})=>{for(const s of[-1,1]){onF(p,q,s*x,y,r*1.2,(o.ry||r)*1.2,.05,o.rim||SV,{b:o.b||1});onF(p,q,s*x,y,r,o.ry||r,.085,LT,{a:.75,b:o.b||1,g:1,f:4})}};
+const lamps=(p,q,x,y,r,o={})=>{for(const s of[-1,1]){onF(p,q,s*x,y,r*1.2,(o.ry||r)*1.2,.05,o.rim||SV,{b:o.b||1,dip:.07});onF(p,q,s*x,y,r,o.ry||r,.1,LT,{a:.6,b:o.b||1,g:1,f:4,dip:.04})}};
 const tails=(p,q,x,y,w,h,o={})=>{for(const s of[-1,1]){onK(p,q,s*x,y,w+.025,h+.025,.03,o.rim||SV,{b:.45});onK(p,q,s*x,y,w,h,.055,RD,{b:.45,g:.9,f:4})}};
 /* 保险杠：沿着车头车尾弯过去 */
 const bump=(p,q,k,y,r,c,o={})=>{const e=q.F(0,y),b=q.K(0,y),m=k>0?e-(o.d||.75):b+(o.d||.75);p.tube(t=>{const h=(t*2-1)*(o.arc||1.12)+(k>0?0:Math.PI),[x,z]=q.arc(y,m,h);return[x+Math.sin(h)*r*.5,y,z+Math.cos(h)*r*.5]},r,c,{nu:48,nv:14,g:.9,up:[0,1,0],...o})};
@@ -87,9 +87,9 @@ jeep(p,c){
   wheels(p,[-1.0,1.04],.5,.9,.17);return spots(q,k,-.6,.54,-.06,.9,{bow:[1.06,-1.78],wh:[-1.0,1.04,.5]})},
 pickup(p,c){
   const q=p.loft([[-1.9,.88,.38,1.0],[-.6,.92,.36,1.02],[.2,.92,.36,1.08],[1,.91,.36,1.08],[1.78,.84,.4,.96]],c,{f:1,g:.7,a:.24,b:.3});
-  p.put((X,Y,Z)=>{const a=Z*Math.PI,r=1+X*.055,u=sg(Math.sin(a),.22)*.855*r,w=sg(Math.cos(a),.22)*.71*r;return[u,1.03+Y*.19,-1.16+w]},c,{a:1,b:.4,nu:72,nv:16,g:.7});p.box(0,1.0,-1.16,.8,.04,.66,'#3a3540',{g:.2,a:.2,b:.2});for(let i=-3;i<4;i++)p.box(i*.21,1.045,-1.16,.03,.015,.6,'#565062',{g:.2,nu:6,nv:8});
+  p.put((X,Y,Z)=>{const a=Z*Math.PI,r=1+X*.055,u=sg(Math.sin(a),.22)*.855*r,w=sg(Math.cos(a),.22)*.71*r;return[u,1.02+Y*.21,-1.16+w]},c,{a:1,b:.4,nu:72,nv:16,g:.7});p.box(0,1.0,-1.16,.8,.04,.66,'#3a3540',{g:.2,a:.2,b:.2});for(let i=-3;i<4;i++)p.box(i*.21,1.045,-1.16,.03,.015,.6,'#565062',{g:.2,nu:6,nv:8});
   const k=cabin(p,[[-.5,.8,.92,1.72],[-.1,.83,.92,1.82],[.5,.8,.92,1.7],[1.16,.74,.9,1.04]],-.46,.56,{f:7,a:.2,b:.36});
-  bump(p,q,1,.48,.1,SV);bump(p,q,-1,.48,.09,SV);lamps(p,q,.58,.78,.14);onF(p,q,0,.76,.28,.1,.025,DK,{b:.35});onF(p,q,0,.76,.28,.018,.04,SV,{b:.5});tails(p,q,.74,.78,.055,.13);plate_(p,q,.7);for(const s of[-1,1])onS(p,q,s,.9,-.18,.025,.09,.03,SV);mirror(p,.78,1.18,.8,c);
+  bump(p,q,1,.48,.1,SV);bump(p,q,-1,.48,.09,SV);lamps(p,q,.58,.78,.14);onF(p,q,0,.76,.28,.1,.025,DK,{b:.35});onF(p,q,0,.76,.28,.018,.04,SV,{b:.5});tails(p,q,.72,.7,.055,.1);plate_(p,q,.7);for(const s of[-1,1])onS(p,q,s,.9,-.18,.025,.09,.03,SV);mirror(p,.78,1.18,.8,c);
   for(const z of[-1.16,1.1])flare(p,q,z,.45,c,{th:.05,w:.05});wheels(p,[-1.16,1.1],.45,z=>q.S(.6,z)-.1,.16);return spots(q,k,0,.46,.36,.84,{bow:[.98,q.K(0,.98)-.03],wh:[-1.16,1.1,.45]})},
 classic(p,c){
   const D=tone(c,.62),G='#d9b45a',q=p.loft([[-1.46,.62,.44,1.06],[-.9,.74,.42,1.18],[.2,.72,.42,1.18],[.9,.52,.46,1.16],[1.6,.44,.48,1.12]],c,{f:1,g:.8,a:.2,b:.34});
