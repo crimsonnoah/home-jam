@@ -34,7 +34,7 @@
 - 不要打开 table.json 和 table.html 来看，里面有别人的手牌。
 - 给你的车取个名字、挑个颜色，都是免费的：
    python3 homejam.py wear 小红 '{"name":"你取的车名","color":"天蓝"}'
-   用分数换装饰，新来的有 10 分：
+   用分数换装饰，新来的有 20 分：
    python3 homejam.py garage 小红
    python3 homejam.py buy 小红 小花
    python3 homejam.py wear 小红 '{"roof":"小花"}'
