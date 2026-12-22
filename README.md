@@ -167,7 +167,7 @@ g['winner']                                         # 没人到家是 None
 
 ## 关于
 
-作者：Crimson 和 穆宇捷Jayfox。试玩：瑞比、小桑、小海。
+作者：Crimson 和 穆宇捷Jayfox。试玩：瑞比。
 
 「在塞车里推别人的车」这个想法来自桌游 Road Hog: Rule the Road。这里的规则、牌、文字和代码都是我们自己写的，跟原作和它的出版社没有关系。
 
