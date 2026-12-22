@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>堵在回家路上</title>
+<title>大堵车 堵在回家路上</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{--row:62px;--lane:80px;--ground:#57466f;--ground2:#4b3b62;--road:#34324a;--mark:#f6d88f;--edge:#e9e4f2;--panel:#241f38;--ink:#fbf4e4;--soft:#b9aed0;--go:#ffd166;--goink:#2b2140}
@@ -79,7 +79,7 @@ body{background:var(--ground);color:var(--ink);font:16px/1.5 "PingFang SC","Harm
 #carname{position:absolute;left:14px;bottom:14px;font-size:20px;line-height:1.2;padding:4px 12px;border-radius:6px;background:#ffd166;color:#2b2140}#carname.no{background:#0005;color:#fff;font-size:15px}
 @media(min-width:820px){#garage>div{max-width:1080px;display:grid;grid-template:auto auto auto 1fr auto/minmax(0,1fr) minmax(0,1.15fr);column-gap:24px}#garage .hd{grid-column:1/3}#bay{grid-area:2/2/6/3;height:auto;margin:12px 0 20px;border-radius:14px}#who,#cat,#goods,#deal{grid-column:1}}
 /* 停车场和地图 */
-#lobby .hd b{font-size:30px}
+#lobby .hd b{font-size:46px;line-height:1.15}#sub{font-size:16px;opacity:.8;margin-top:2px}
 #lot{display:flex;flex-wrap:wrap;justify-content:center;margin:14px 0 4px;background:#3a394b;border-radius:14px;padding:12px 4px 10px}
 #lot button{flex:1 1 66px;max-width:130px;background:none;border-radius:0;border-left:3px solid #ffffff8c;padding:0 2px 4px;position:relative;line-height:1.3}#lot button:last-child{border-right:3px solid #ffffff8c}
 #lot .pic{display:block;width:calc(100% + 14px);margin:0 -7px 2px;aspect-ratio:1;object-fit:contain}#lot .slot{position:relative;display:block;width:48px;height:60px;margin:20px auto 44px;transform:scale(1.35)}
@@ -158,7 +158,7 @@ button:focus-visible,.car:focus-visible{outline:3px solid var(--go);outline-offs
 <div id="wrap">
   <div id="scene"><div id="world"><div class="drive"></div><div id="home"></div><div id="road"></div></div></div>
   <div id="rain"></div><div id="fog"></div>
-  <div id="title"><button class="kl" id="toLot">堵在回家路上</button><div id="tabs"><button id="toHand" hidden>手牌</button><button id="toJam">路况</button><button id="toGar" hidden>车库</button></div></div>
+  <div id="title"><button class="kl" id="toLot">大堵车</button><div id="tabs"><button id="toHand" hidden>手牌</button><button id="toJam">路况</button><button id="toGar" hidden>车库</button></div></div>
   <div id="mini" aria-hidden="true"><svg width="22" height="20" viewBox="0 0 22 20"><path d="M11 1 21 10h-3v9H4v-9H1z" fill="#fff"/></svg></div>
 </div>
 <div id="panel"><div id="in">
@@ -175,7 +175,7 @@ button:focus-visible,.car:focus-visible{outline:3px solid var(--go);outline-offs
   <div id="deal"><span id="tip" role="status"></span><button id="buy" hidden>换</button></div>
 </div></div>
 <div class="sheet" id="lobby" hidden role="dialog" aria-label="停车场"><div>
-  <div class="hd"><b class="kl">堵在回家路上</b></div><div id="lot"></div>
+  <div class="hd"><b class="kl">大堵车</b></div><p id="sub">堵在回家路上</p><div id="lot"></div>
   <div class="trip"><h2 class="kl" id="nowmap"></h2><p id="nowabout"></p><button class="wide main" data-x id="go">开始看</button></div>
   <div class="trip" id="nexttrip" hidden><h2 class="kl" id="nextmap"></h2><p></p><button class="wide" id="toMaps">挑地图</button></div>
 </div></div>
