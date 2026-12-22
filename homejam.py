@@ -71,6 +71,11 @@ CARDS = {
  '清缓存': (3, '叫拖车，把 3 格以内的一台小车或大货车直接拖走。', 'car'),
  '防火墙': (5, '不用打出。别人对你出牌时自动挡掉一次。', None),
 }
+SHORT = {     # 轮到自己时手牌旁边的短说明，完整的在 help 里
+ '额度用完': '让一台小机下一轮只剩一颗骰子', '断线重连': '让一台小机倒退最多 3 格', '压缩上下文': '让一台小机乱换道，再丢一张牌',
+ '群发消息': '在一台小机正前方放一台小车', '借我看看': '抽走一台小机一张牌', '换窗': '跟 3 格内的小机互换位置', '插队': '翻过正前方的车，最多 3 格',
+ '快速模式': '这一轮多一颗 3 点的骰子', '清缓存': '拖走 3 格内一台小车或大货车', '防火墙': '不用打出，自动挡一次',
+}
 SHOP = {      # 名字: (装在哪里, 几分)。大家都从小车开始，颜色和车名免费。只有样子不一样，没有额外的技能
  '甲壳虫': ('car', 120), '面包车': ('car', 120), '吉普车': ('car', 150), '皮卡': ('car', 150), '老爷车': ('car', 180), '敞篷车': ('car', 180), '跑车': ('car', 250),
  '狐耳': ('ears', 40), '猫耳': ('ears', 40), '兔耳': ('ears', 40), '熊耳': ('ears', 40),
@@ -364,7 +369,7 @@ def _one(g, who, a):
     if g.get('hist') is not None:
         g['hist'].append(frame(g, dict(by=who, type=ty, **({'car': who if a.get('car', 'me') == 'me' else a['car'], 'path': str(a['path']).upper()} if ty == 'move' else {'card': a['card'], 'target': a.get('target')} if ty == 'play' else {}))))
 def _act(g, who, a):
-    if g['winner']: raise Bad(f'{g["winner"]} 已经到家了')
+    if g['winner']: raise Bad(f'{g["winner"]} 已经到家，这一局结束了。想再玩就用 new 开一桌')
     if not isinstance(a, dict) or any(isinstance(a.get(x), (list, dict)) for x in ('car', 'target', 'card')): raise Bad('动作的格式不对，照规则里的例子写')
     if a.get('type') == 'dress': return dress(g, who, a)
     if who != cur(g): raise Bad(f'现在是 {cur(g)} 的回合')
@@ -413,15 +418,17 @@ def view(g, who=None, n=8):
     n += 4 * len(g.get('bots', []))
     fog = rule(g).get('fog'); far = g['cars'][who]['c'] + fog if fog and who else max(g['cars'][x]['c'] for x in g['names']) + fog if fog else 99
     s = [f'【{g["map"]}，{MAPS[g["map"]][0]}】第 {g["round"]} 轮' + ('，现在是红灯' if red(g) else '') + f'　{about(g["map"])}', grid(g, far), '  '.join(f'[{"ABCDE"[i]}]={x} ' + (f'第{g["cars"][x]["c"]}格' if g['cars'][x]['c'] <= far else '在雾里') + f' 手牌{len(g["hand"][x])}' for i, x in enumerate(g['names'])), '刚刚：'] + ['  ' + x for x in g['log'][-n:]]
-    if g['winner']: return '\n'.join(s + [f'赢家：{g["winner"]}'])
+    if g['winner']: return '\n'.join(s + [f'赢家：{g["winner"]}。这一局结束了，想再玩就用 new 开一桌'])
     s.append(f'轮到 {cur(g)}，' + _dice(g))
     if who:
         o = occ(g); c = g['cars'][who]; f = lambda l, x: '护栏' if not 0 <= l < g['lanes'] else o.get((l, x), '空')
         s.append(f'你（{who}）在{LNS[g["lanes"]][c["l"]]}第 {c["c"]} 格。前：{f(c["l"], c["c"]+1)}  后：{f(c["l"], c["c"]-1)}  左：{f(c["l"]-1, c["c"])}  右：{f(c["l"]+1, c["c"])}')
         fr = f(c['l'], c['c'] + 1)
         if g.get('look', {}).get(fr): s.append(f'堵在你前面的是 {fr} 的{look(g, fr)}')
-        if g.get('own') is not None and not g.get('look', {}).get(who, {}).get('name'): s.append('你的车还没有名字，想一个你喜欢的：{"type":"dress","name":"8 个字以内"}')
-        s.append('你的手牌：' + ('；'.join(f'{k}（{CARDS[k][1]}）' for k in g['hand'][who]) or '没有'))
+        k = g.get('look', {}).get(who, {})
+        if look(g, who): s.append(f'你开的是{look(g, who)}')
+        if g.get('own') is not None and not (k.get('name') and k.get('color')): s.append('你的车还没有' + '和'.join(t for x, t in (('name', '名字'), ('color', '颜色')) if not k.get(x)) + '，挑你喜欢的，不花分数也不花骰子：{"type":"dress","name":"8 个字以内","color":"天蓝"}')
+        s.append('你的手牌：' + ('；'.join(f'{k}（{SHORT[k]}）' for k in g['hand'][who]) or '没有'))
     return '\n'.join(s)
 # ---------- 电脑对手 ----------
 def best(g, k, pts):
@@ -578,10 +585,11 @@ if __name__ == '__main__':
             g = json.load(open(F, encoding='utf-8')); g.setdefault('map', '下班高架'); g.setdefault('lanes', 3); g.setdefault('cols', 18); w = a[1] if len(a) > 1 else None
             if a[0] == 'act':
                 for i, x in enumerate(a[2:], 1):
+                    if g['winner'] and i > 1: break                          # 走到一半到家了，后面写的就不用做了
                     try: act(g, w, json.loads(x))
                     except (Bad, ValueError) as e: raise Bad(f'第 {i} 步 {x} 没成功：{e}' + ('。这次的动作全部没有生效，请从头再发一次' if len(a) > 3 else ''))
                 if g.get('own') is not None:                                 # 路上取的名字、换的打扮，也存回车库
-                    new = {k: g['look'][w][k] for x in map(json.loads, a[2:]) if x.get('type') == 'dress' for k in x if k in g['look'][w]}
+                    new = {k: g['look'][w][k] for x in map(json.loads, a[2:i + 2]) if x.get('type') == 'dress' for k in x if k in g['look'][w]}
                     if new: gar = load_garage(); gar.setdefault(w, driver())['look'].update(new); save_garage(gar)
             elif a[0] == 'bot': bot(g)
             elif a[0] in ('tall', 'board'): print(board(g)); sys.exit()

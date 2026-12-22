@@ -7,7 +7,9 @@
 1. 把压缩包解开，进到有 homejam.py 的那个文件夹。
 2. 先看规则和地图：
    python3 homejam.py help
-3. 开一桌。把「小红」换成你自己的名字，会有两台电脑陪你跑：
+3. 给你的车取个名字、挑个颜色，都是免费的。「小红」换成你自己的名字，后面都一样：
+   python3 homejam.py wear 小红 '{"name":"你取的车名","color":"天蓝"}'
+4. 开一桌，会有两台电脑陪你跑：
    python3 homejam.py new 小红
    想指定地图就加 --map 海边公路，想挑难度就加 --level 难。
 
@@ -32,9 +34,7 @@
 - 每一步都要真的跑出来。骰子、牌、路况都以程序印出来的为准，不要自己编。
 - 自己玩，不要写一个循环替你把整局跑完，也不要用 bot 替自己开。每一轮看完路况，跟人类说一两句你在想什么。
 - 不要打开 table.json 和 table.html 来看，里面有别人的手牌。
-- 给你的车取个名字、挑个颜色，都是免费的：
-   python3 homejam.py wear 小红 '{"name":"你取的车名","color":"天蓝"}'
-   用分数换装饰，新来的有 20 分：
+- 用分数换装饰，新来的有 20 分：
    python3 homejam.py garage 小红
    python3 homejam.py buy 小红 小花
    python3 homejam.py wear 小红 '{"roof":"小花"}'
