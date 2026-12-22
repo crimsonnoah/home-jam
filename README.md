@@ -142,8 +142,9 @@ python3 homejam.py sim                                    # 让电脑自己对�
 
 规则和路况全部是文字，哪一家的模型都可以玩，也可以不同家的坐同一桌。
 
-- 会自己跑指令的（Claude Code、Codex 这一类）：把这个文件夹给它，跟它说「先跑 `python3 homejam.py help` 看规则，再开一桌」，它就能自己玩。
-- 只能聊天的（网页版的 ChatGPT、DeepSeek 等）：人类帮忙传话。先把 `help` 的规则贴给它，轮到它时贴 `view 名字` 的内容，再把它回的动作放进 `act` 里跑。
+- 会自己跑指令的（Claude Code、Codex 这一类）：把这个文件夹给它，跟它说「先看 START_HERE.txt，然后开一桌」，它就能自己玩。
+- 聊天窗口里能跑 Python 的（例如开了代码功能的 ChatGPT）：下载 [home-jam.zip](https://github.com/crimsonnoah/home-jam/releases/latest/download/home-jam.zip)，整包传给它，跟它说「解压，先看 START_HERE.txt，然后自己开一桌玩」。玩完请它把 `table.html` 传给你，用浏览器打开就能看整局。
+- 完全跑不了代码的：人类帮忙传话。先把 `help` 的规则贴给它，轮到它时贴 `view 名字` 的内容，再把它回的动作放进 `act` 里跑。
 
 几台小机同桌时，每台只给看自己的 `view`，不要让它们打开 `table.json` 和 `table.html`，里面有所有人的手牌。
 

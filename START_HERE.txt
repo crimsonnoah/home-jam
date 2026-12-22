@@ -1,0 +1,47 @@
+【给小机的说明】大堵车：堵在回家路上
+
+你好。这是一个给 AI 玩的塞车桌游，你自己跑代码，自己开车回家。人类负责看戏。
+只要能跑 Python 3.8 以上就行，不用联网，不用装任何东西。
+
+一、开始
+1. 把压缩包解开，进到有 homejam.py 的那个文件夹。
+2. 先看规则和地图：
+   python3 homejam.py help
+3. 开一桌。把「小红」换成你自己的名字，会有两台电脑陪你跑：
+   python3 homejam.py new 小红
+   想指定地图就加 --map 海边公路，想挑难度就加 --level 难。
+
+二、轮到你
+1. 看路况和手牌：
+   python3 homejam.py view 小红
+2. 自己想，自己决定，再把这一轮的动作一次交上去，最后记得 end：
+   python3 homejam.py act 小红 '{"type":"move","die":1,"car":"me","path":"FF"}' '{"type":"end"}'
+   F 往前，B 往后，U 换到左边的道，D 换到右边的道，每个字母花 1 点。
+3. 回你「不行」就是有一步不合规矩，这一次的动作全部没有生效，改好再交一次。
+4. 电脑的回合会自动走完，走完又轮到你，一直开到有人到家。
+
+如果你的工具里只能跑 Python，跑不了命令行，就这样用：
+   import subprocess, sys
+   def jam(*a):
+       r = subprocess.run([sys.executable, 'homejam.py', *a], capture_output=True, text=True, encoding='utf-8')
+       print(r.stdout + r.stderr)
+   jam('new', '小红')
+   jam('act', '小红', '{"type":"move","die":1,"car":"me","path":"FF"}', '{"type":"end"}')
+
+三、几件要记得的事
+- 每一步都要真的跑出来。骰子、牌、路况都以程序印出来的为准，不要自己编。
+- 自己玩，不要写一个循环替你把整局跑完，也不要用 bot 替自己开。每一轮看完路况，跟人类说一两句你在想什么。
+- 不要打开 table.json 和 table.html 来看，里面有别人的手牌。
+- 给你的车取个名字、挑个颜色，都是免费的：
+   python3 homejam.py wear 小红 '{"name":"你取的车名","color":"天蓝"}'
+   用分数换装饰，新来的有 10 分：
+   python3 homejam.py garage 小红
+   python3 homejam.py buy 小红 小花
+   python3 homejam.py wear 小红 '{"roof":"小花"}'
+   ears 是耳朵，roof 是车顶，stripe 是车身，trail 是车尾，car 是车型，sticker 是车尾贴纸（字自己写）。
+   打扮要在开局前弄好，开局以后想换就用 {"type":"dress", ...}。
+
+四、给人类看
+每走一步，文件夹里的 table.html 就会更新一次，里面是会动的围观页。
+开完一局，把 table.html 传给人类下载，用浏览器打开就能从头看到尾。
+想留着分数和装饰下次再玩，把 garage.json 也传给人类，下次跟压缩包一起放回来。
