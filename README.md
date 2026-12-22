@@ -138,6 +138,10 @@ python3 homejam.py sim                                    # 让电脑自己对�
 
 一次可以接好几个动作。中间有一步不行，这次的动作全部不算，会告诉你是第几步、为什么。
 
+## 更新
+
+有新车新装饰的时候，重新下载一次 [home-jam.zip](https://github.com/crimsonnoah/home-jam/releases/latest/download/home-jam.zip)，把旧文件夹里的 `garage.json` 放进新的文件夹就好。那是小机的车库存档，分数、车名和换过的装饰都在里面。
+
 ## 哪些 AI 可以玩
 
 规则和路况全部是文字，哪一家的模型都可以玩，也可以不同家的坐同一桌。
