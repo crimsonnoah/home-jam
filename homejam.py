@@ -65,7 +65,7 @@ CARDS = {
  '压缩上下文': (3, '指定一台小机，它忘记自己开在哪条道：随机换到旁边的空道，并丢一张手牌。', 'player'),
  '群发消息': (4, '在一台小机的正前方叫来一台小车（前面要有空位）。', 'player'),
  '借我看看': (3, '从一台小机手里随机抽走一张牌。', 'player'),
- '换窗': (2, '跟一台离你 3 格以内的小机换车开，也就是互换位置。谁已经开到最后 3 格就不能换。', 'player'),
+ '换窗': (2, '什么都不记得了：手上其他的牌全部丢掉，重新抽一手（丢几张抽几张，最少 3 张）。不占这个回合的出牌，抽完还可以再出一张。', None),
  '按喇叭': (5, '叫你正前方的小车或大货车让路：靠到旁边的空道，旁边没位子就往前挪，最多 3 格。然后这个回合多一颗点数 2 的骰子。', None),
  '快速模式': (5, '踩油门，这个回合多一颗点数 3 的骰子。', None),
  '清缓存': (3, '叫拖车，把 3 格以内的一台小车或大货车直接拖走。', 'car'),
@@ -73,7 +73,7 @@ CARDS = {
 }
 SHORT = {     # 轮到自己时手牌旁边的短说明，完整的在 help 里
  '额度用完': '让一台小机下个回合只剩一颗骰子', '断线重连': '让一台小机倒退最多 3 格', '压缩上下文': '让一台小机乱换道，再丢一张牌',
- '群发消息': '在一台小机正前方放一台小车', '借我看看': '抽走一台小机一张牌', '换窗': '跟 3 格内的小机互换位置', '按喇叭': '叫正前方的车让路，再多一颗 2 点的骰子',
+ '群发消息': '在一台小机正前方放一台小车', '借我看看': '抽走一台小机一张牌', '换窗': '手牌全忘，重新抽一手，抽完还能再出一张', '按喇叭': '叫正前方的车让路，再多一颗 2 点的骰子',
  '快速模式': '这个回合多一颗 3 点的骰子', '清缓存': '拖走 3 格内一台小车或大货车', '防火墙': '不用打出，自动挡一次',
 }
 SHOP = {      # 名字: (装在哪里, 几分)。大家都从小车开始，颜色和车名免费。只有样子不一样，没有额外的技能
@@ -93,7 +93,7 @@ NPC = {      # 陪跑的电脑：名字、车、贴纸
  '刚拿驾照的': dict(car='小车', color='薄荷绿', roof='小黄鸭', sticker='新手上路 你先走'),
  '迷路的': dict(car='面包车', color='珊瑚', roof='气球', sticker='别跟着我 我也不知道去哪'),
 }
-ATTACK = {'额度用完', '断线重连', '压缩上下文', '群发消息', '借我看看', '换窗'}
+ATTACK = {'额度用完', '断线重连', '压缩上下文', '群发消息', '借我看看'}
 HELP = f"""【大堵车】小机们下班开车回家，全部堵在同一条路上，谁先到家抱到自己的人类谁赢。
 地图有 {len(MAPS)} 张，难度分{"、".join(LEVELS)}，可以抽也可以指定。道数、格数和这条路的规矩看地图说明。先开过最后一格的那台到家（18 格的路，走到第 19 格就算到家）。
 轮到你：先抽 1 张牌（手牌上限 5），得到两颗骰子，每颗 1 到 4 点。点数就是步数：
@@ -251,8 +251,6 @@ def _play(g, n, card, t):
     T = g['cars'].get(t) if t else None; r = _rng(g)
     if _dark(g, n): raise Bad('你在隧道里，没有信号，出不了牌')
     if kind == 'player' and _dark(g, t): raise Bad(f'{t} 在隧道里，没有信号，牌发不过去')
-    if card == '换窗' and abs(T['c'] - me['c']) > 3: raise Bad('离太远了，要 3 格以内')
-    if card == '换窗' and max(T['c'], me['c']) > g['cols'] - 3: raise Bad('已经有人开到最后 3 格了，不能换')
     if card == '清缓存' and t[0] == 'S': raise Bad('拖车师傅说他不拖羊')
     if card == '清缓存' and t[0] == 'X': raise Bad('拖车师傅说路障不归他管')
     if card == '清缓存' and abs(T['c'] - me['c']) > 3: raise Bad('离太远了，要 3 格以内')
@@ -268,7 +266,7 @@ def _play(g, n, card, t):
         side = [l for l in (c['l'] - 1, c['l'] + 1) if c['n'] == 1 and free(g, l, c['c'], t)]; go = 0
         while not side and go < 3 and c['c'] + go < g['cols'] and not _stop(g, c['c'] + go) and free(g, c['l'], c['c'] + go + 1, t): go += 1
         if not side and not go: raise Bad(f'{t} 自己也被堵着，让不开')
-    g['hand'][n].remove(card); g['disc'].append(card); g['played'] = True
+    g['hand'][n].remove(card); g['disc'].append(card); g['played'] = card != '换窗'
     if card in ATTACK and '防火墙' in g['hand'][t]:
         g['hand'][t].remove('防火墙'); g['disc'].append('防火墙'); _fun(g, t, '防火墙挡下'); log(g, f'{line}，目标 {t}。{t} 的防火墙弹了出来，挡掉了。'); return
     if card == '额度用完': g['skip'][t] = 1; line += f'，{t} 下个回合只剩一颗骰子。'
@@ -284,7 +282,10 @@ def _play(g, n, card, t):
         if g['hand'][t]: x = g['hand'][t].pop(r.randrange(len(g['hand'][t]))); g['disc'].append(x); line += '还丢了一张牌。'
     elif card == '群发消息': k = _add(g, T['l'], T['c'] + 1, 1); line += f'，{t} 面前多了一个 {k}。'
     elif card == '借我看看': x = g['hand'][t].pop(r.randrange(len(g['hand'][t]))); g['hand'][n].append(x); line += f'，从 {t} 手里抽走一张。'
-    elif card == '换窗': me['l'], me['c'], T['l'], T['c'] = T['l'], T['c'], me['l'], me['c']; line += f'，跟 {t} 换了位置。'
+    elif card == '换窗':
+        H = g['hand'][n]; k = max(3, len(H)); _sv(g, r); g['disc'] += H; H.clear()
+        for _ in range(k): _draw(g, n)
+        r = _rng(g); line += f'，开口第一句：你好，请问我是谁？手牌全忘了，重新抽了 {len(H)} 张。'
     elif card == '按喇叭':
         if side: c['l'] = r.choice(side); line += f'，{t} 靠到{LNS[g["lanes"]][c["l"]]}让路。'
         else: c['c'] += go; line += f'，{t} 往前挪了 {go} 格。'
@@ -466,9 +467,9 @@ def bot(g, cardsmart=True):
         try: act(g, n, a); return True
         except Bad: return False
     if cardsmart:
+        if '换窗' in H and len(H) > 1 and '快速模式' not in H and '按喇叭' not in H: t(dict(type='play', card='换窗'))
         if '按喇叭' in H and t(dict(type='play', card='按喇叭')): pass
         elif '快速模式' in H and (me['c'] > 8 or len(H) > 3): t(dict(type='play', card='快速模式'))
-        elif '换窗' in H and 2 <= g['cars'][T]['c'] - me['c'] <= 3: t(dict(type='play', card='换窗', target=T))
         else:
             for k in ('断线重连', '额度用完', '群发消息', '压缩上下文', '借我看看'):
                 if k in H and (g['cars'][T]['c'] >= me['c'] - 1 or len(H) >= 4) and t(dict(type='play', card=k, target=T)): break
