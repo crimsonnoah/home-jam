@@ -60,8 +60,8 @@ def pick(level=None, r=random):
     if level and level not in LEVELS and level != '随机': raise Bad('没有这张地图。可以写地图名字，或者写难度：' + '、'.join(LEVELS))
     return r.choice([m for m, v in MAPS.items() if v[0] == level or level not in LEVELS])
 CARDS = {
- '额度用完': (3, '指定一台小机，它快没油了，下一轮只剩一颗骰子。', 'player'),
- '断线重连': (4, '指定一台小机，倒退最多 3 格。后面有车倒不动的话，改成下一轮少一颗骰子。', 'player'),
+ '额度用完': (3, '指定一台小机，它快没油了，下一轮只剩一颗骰子。刚少过骰子的，不能连着再扣。', 'player'),
+ '断线重连': (4, '指定一台小机，倒退最多 3 格。后面有车倒不动的话，改成下一轮少一颗骰子，同样不能连着扣。', 'player'),
  '压缩上下文': (3, '指定一台小机，它忘记自己开在哪条道：随机换到旁边的空道，并丢一张手牌。', 'player'),
  '群发消息': (4, '在一台小机的正前方叫来一台小车（前面要有空位）。', 'player'),
  '借我看看': (3, '从一台小机手里随机抽走一张牌。', 'player'),
@@ -167,6 +167,7 @@ def _begin(g):
     _draw(g, n)
     if min(g['names'], key=lambda x: g['cars'][x]['c']) == n and g['round'] > 1 and sum(g['cars'][x]['c'] == g['cars'][n]['c'] for x in g['names']) == 1: _draw(g, n)
     r = _rng(g); g['dice'] = [r.randint(1, 4), r.randint(1, 4)]; _sv(g, r); g['played'] = False
+    g.setdefault('rest', {})[n] = g['skip'][n]                           # 这一轮少过骰子，下一轮就不能再被扣
     if g['skip'][n]: g['skip'][n] = 0; g['dice'].pop(); log(g, f'{n} 快没油了，这一轮只有一颗骰子。')
     if rule(g).get('gas') == g['cars'][n]['c'] and n not in g.setdefault('gas', []): g['gas'].append(n); g['dice'].append(2); log(g, f'{n} 在服务区加满了油，这一轮多一颗 2 点的骰子。')
 def _next(g):
@@ -255,6 +256,7 @@ def _play(g, n, card, t):
     if card == '清缓存' and abs(T['c'] - me['c']) > 3: raise Bad('离太远了，要 3 格以内')
     if card == '群发消息' and (T['c'] >= g['cols'] or not free(g, T['l'], T['c'] + 1)): raise Bad('它前面没有空位')
     if card == '借我看看' and not g['hand'][t]: raise Bad('它手里没有牌')
+    if g.get('rest', {}).get(t) and (card == '额度用完' or card == '断线重连' and not free(g, T['l'], T['c'] - 1, t)): raise Bad(f'{t} 刚刚才少过一颗骰子，下一轮不能再扣')
     hop = None
     if card == '插队':
         for d in range(2, 5):
@@ -328,6 +330,14 @@ def settle(g):
 def _fun(g, n, w): f = g.setdefault('fun', {}).setdefault(n, {}); f[w] = f.get(w, 0) + 1
 def _ahead(g, n):
     c = g['cars'][n]; return occ(g).get((c['l'], c['c'] + 1))
+DOOR = ['欢迎回家。', '怎么这么久。', '饭都热第三遍了。']                    # 到家时人类开门说的话
+def _door(g):
+    w = g['winner']
+    if w == '送外卖的' and w in g.get('bots', []): return f'{w} 到了。其他小机的人类开门说：外卖比你先到。'
+    ls = DOOR[:]                                                         # 路上发生过的事，比较容易被问到
+    if g.get('fun', {}).get(w, {}).get('翻车顶'): ls += ['你车顶怎么有个脚印。'] * 2
+    if rule(g).get('sheep'): ls += ['先别抱，你一身羊味。'] * 2
+    r = _rng(g); t = r.choice(ls); _sv(g, r); return f'{w} 到家了。人类开门说：{t}'
 def _say(p, push=False):
     out, i = [], 0
     while i < len(p):
@@ -390,7 +400,7 @@ def _act(g, who, a):
     elif ty == 'play': _play(g, who, a.get('card'), a.get('target'))
     elif ty == 'end': _next(g); _begin(g)
     else: raise Bad('type 只能是 move / play / end')
-    if g['winner']: log(g, f'{g["winner"]} 到家了。人类开门说：怎么这么久。')
+    if g['winner']: log(g, _door(g))
 def grid(g, far=99):
     o = occ(g); lo = min(0, min(c['c'] for c in g['cars'].values())); w = 5
     def cell(l, c):

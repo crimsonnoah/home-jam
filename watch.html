@@ -335,7 +335,7 @@ async function step(){
     if(hop)for(const k of [a.by,a.card=='换窗'&&a.target])cars[k]?.classList.add('hop');sync(f,hop?.8/speed:.45);await sleep(900/speed);for(const k in cars)cars[k].classList.remove('hop')}
   else sync(f,.45);
   if(!ok())return false;
-  if(f.w){camera(G.cols+3);park(f.w);await sleep(1100/speed);bubble(f.w,'怎么这么久');return ok()}else if(a.type=='end')camera(f.c[f.n][1]);
+  if(f.w){camera(G.cols+3);park(f.w);await sleep(1100/speed);bubble(f.w,((f.t||[]).join(' ').match(/开门说：([^。]+)/)||[,'怎么这么久'])[1]);return ok()}else if(a.type=='end')camera(f.c[f.n][1]);
   const b=behind(f);if(b)bubble(b,LK(b).sticker);
   await sleep((b?1900:a.type=='end'?650:450+Math.min(1500,words(f).length*38))/speed);return ok()}
 async function play(){if(at>=G.hist.length-1){if(!G.winner)return;jump(0)}playing=true;info(G.hist[at]);while(playing&&await step());if(at>=G.hist.length-1||!playing){playing=false;info(G.hist[at])}}
