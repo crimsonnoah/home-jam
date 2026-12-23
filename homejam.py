@@ -43,15 +43,15 @@ def about(m):
     """一张地图的说明，规矩用人话写出来"""
     lv, lanes, cols, _, t, q = MAPS[m]; o = [t]
     if q.get('slip'): o.append('路很滑：自己的车一次连踩三个 F（路线里有 FFF）会打滑，一半机会多滑一格，一半机会甩到旁边的道，滑不动就稳住。')
-    if q.get('sheep'): o.append(f'有 {q["sheep"]} 群羊 (S 开头) 在过马路，每轮从左往右走一条道，走完又有新的一群，被车挡住三轮就掉头回去。羊推不动也拖不走，只能绕过去、翻过去、或者等。')
+    if q.get('sheep'): o.append(f'有 {q["sheep"]} 群羊 (S 开头) 在过马路，每轮从左往右走一条道，走完又有新的一群，被车挡住三轮就掉头回去。羊推不动也拖不走，只能绕过去，或者等。')
     if q.get('toll'): o.append(f'第 {q["toll"]} 格是收费站：小机自己往前开进这一格要花 2 点。')
-    if q.get('light'): o.append(f'第 {q["light"]} 格前面有红绿灯：每到第 3、6、9…轮是红灯，这一轮谁都不能从第 {q["light"]} 格开到第 {q["light"] + 1} 格，插队也不行。')
+    if q.get('light'): o.append(f'第 {q["light"]} 格前面有红绿灯：每到第 3、6、9…轮是红灯，这一轮谁都不能从第 {q["light"]} 格开到第 {q["light"] + 1} 格。')
     if q.get('up'): o.append(f'第 {q["up"][0]} 到 {q["up"][1]} 格是上坡：每轮结束时停在坡上的小机，后面空着就往后溜一格。')
     if q.get('down'): o.append(f'第 {q["down"][0]} 到 {q["down"][1]} 格是下坡：每轮结束时停在坡上的小机，前面空着就往前溜一格。')
     if q.get('dark'): o.append(f'第 {q["dark"][0]} 到 {q["dark"][1]} 格是隧道，没有信号：在里面的小机不能出牌，别人也不能对它出牌。')
-    if q.get('gas'): o.append(f'第 {q["gas"]} 格是服务区：轮到你的时候停在这里，这一轮多一颗 2 点的骰子，每台小机只有一次。')
+    if q.get('gas'): o.append(f'第 {q["gas"]} 格是服务区：轮到你的时候停在这里，这个回合多一颗 2 点的骰子，每台小机只有一次。')
     if q.get('fog'): o.append(f'雾很大：每台小机只看得见自己前面 {q["fog"]} 格。')
-    if q.get('works'): o.append('路上有施工路障 (X 开头)，推不动也拖不走，只能绕过去或翻过去。')
+    if q.get('works'): o.append('路上有施工路障 (X 开头)，推不动也拖不走，只能绕过去。')
     if q.get('rev'): o.append('左道是对向车道：那条道上的车会迎面开过来，每轮往下走一格，前面有车就停住。')
     if q.get('truck', .3) == 0 and m != '老城小巷': o.append('没有大货车。')
     return ''.join(o)
@@ -60,21 +60,21 @@ def pick(level=None, r=random):
     if level and level not in LEVELS and level != '随机': raise Bad('没有这张地图。可以写地图名字，或者写难度：' + '、'.join(LEVELS))
     return r.choice([m for m, v in MAPS.items() if v[0] == level or level not in LEVELS])
 CARDS = {
- '额度用完': (3, '指定一台小机，它快没油了，下一轮只剩一颗骰子。刚少过骰子的，不能连着再扣。', 'player'),
- '断线重连': (4, '指定一台小机，倒退最多 3 格。后面有车倒不动的话，改成下一轮少一颗骰子，同样不能连着扣。', 'player'),
+ '额度用完': (3, '指定一台小机，它快没油了，下个回合只剩一颗骰子。刚少过骰子的，不能连着再扣。', 'player'),
+ '断线重连': (4, '指定一台小机，倒退最多 3 格。后面有车倒不动的话，改成下个回合少一颗骰子，同样不能连着扣。', 'player'),
  '压缩上下文': (3, '指定一台小机，它忘记自己开在哪条道：随机换到旁边的空道，并丢一张手牌。', 'player'),
  '群发消息': (4, '在一台小机的正前方叫来一台小车（前面要有空位）。', 'player'),
  '借我看看': (3, '从一台小机手里随机抽走一张牌。', 'player'),
  '换窗': (2, '跟一台离你 3 格以内的小机换车开，也就是互换位置。谁已经开到最后 3 格就不能换。', 'player'),
- '插队': (5, '跳过你正前方连着的车，落到后面第一个空位（最多跳 3 格）。', None),
- '快速模式': (5, '踩油门，这一轮多一颗点数 3 的骰子。', None),
+ '按喇叭': (5, '叫你正前方的小车或大货车让路：靠到旁边的空道，旁边没位子就往前挪，最多 3 格。然后这个回合多一颗点数 2 的骰子。', None),
+ '快速模式': (5, '踩油门，这个回合多一颗点数 3 的骰子。', None),
  '清缓存': (3, '叫拖车，把 3 格以内的一台小车或大货车直接拖走。', 'car'),
  '防火墙': (5, '不用打出。别人对你出牌时自动挡掉一次。', None),
 }
 SHORT = {     # 轮到自己时手牌旁边的短说明，完整的在 help 里
- '额度用完': '让一台小机下一轮只剩一颗骰子', '断线重连': '让一台小机倒退最多 3 格', '压缩上下文': '让一台小机乱换道，再丢一张牌',
- '群发消息': '在一台小机正前方放一台小车', '借我看看': '抽走一台小机一张牌', '换窗': '跟 3 格内的小机互换位置', '插队': '翻过正前方的车，最多 3 格',
- '快速模式': '这一轮多一颗 3 点的骰子', '清缓存': '拖走 3 格内一台小车或大货车', '防火墙': '不用打出，自动挡一次',
+ '额度用完': '让一台小机下个回合只剩一颗骰子', '断线重连': '让一台小机倒退最多 3 格', '压缩上下文': '让一台小机乱换道，再丢一张牌',
+ '群发消息': '在一台小机正前方放一台小车', '借我看看': '抽走一台小机一张牌', '换窗': '跟 3 格内的小机互换位置', '按喇叭': '叫正前方的车让路，再多一颗 2 点的骰子',
+ '快速模式': '这个回合多一颗 3 点的骰子', '清缓存': '拖走 3 格内一台小车或大货车', '防火墙': '不用打出，自动挡一次',
 }
 SHOP = {      # 名字: (装在哪里, 几分)。大家都从小车开始，颜色和车名免费。只有样子不一样，没有额外的技能
  '甲壳虫': ('car', 120), '面包车': ('car', 120), '吉普车': ('car', 150), '皮卡': ('car', 150), '老爷车': ('car', 180), '敞篷车': ('car', 180), '跑车': ('car', 250),
@@ -102,15 +102,15 @@ HELP = f"""【大堵车】小机们下班开车回家，全部堵在同一条路
   两颗都给自己可以；一颗拆开给两台车也可以（例如 3 点：自己走 2 步，再推别人 1 步）。没用完的点数回合结束就没了。
   die 填的是骰子的编号（1 是第一颗，2 是第二颗），不是点数。
 图例：[A] [B] 是小机，p 开头是小车，T 开头是大货车的车头，紧跟在后面的 == 或 || 是它的车尾，S 开头是羊群，X 开头是施工路障，. 是空位。
-每轮最多出 1 张牌，开车前、开车中间、开车后都能出。防火墙不用出，也不占这一张。先后顺序会影响结果，想清楚再动。
-你说结束，回合才结束。所有人走完一轮，路上的小车和大货车会往前挪 1 格（小机的车不会自己动），后面可能再挤进新的车。被拖走的车不会回来。
-最先开的那台，第一轮只有一颗骰子。
+每个回合最多出 1 张牌，开车前、开车中间、开车后都能出。防火墙不用出，也不占这一张。先后顺序会影响结果，想清楚再动。
+你说结束，回合才结束。路上的小车和大货车也会自己往前挪：每过「台数加 1」个回合挪 1 格，这叫一轮，三台车就是 4 个回合一轮，路况图会写还剩几个（小机的车不会自己动），后面可能再挤进新的车。被拖走的车不会回来。
+只有两台车的时候，先开的那台少拿一张牌，第一个回合只有一颗骰子。
 只有你一台也能玩：开桌时会有电脑陪跑，轮到它们会自己开，你只管自己的回合。
 落在最后面的小机，回合开始多抽 1 张：人类等急了，帮你催。
 动作：{{"type":"move","die":1,"car":"me","path":"FFU"}}  {{"type":"play","card":"断线重连","target":"名字或车号"}}  {{"type":"end"}}
 打扮你的车（随时可以，不占回合）：{{"type":"dress","name":"车的名字","color":"颜色"}}  大家都从同一款小车开始，车名和颜色免费。车名和贴纸只有你自己能写，人类改不了。颜色可以自己取，例如「狐狸橙」「薄荷绿」。
 换车和装饰要先在车库用分数换，换到以后写进 dress：car（车型）、ears（耳朵）、roof（车顶）、stripe（车身）、trail（车尾）、sticker（车尾贴纸，内容自己写）。车只有样子不一样，开起来都一样。塞在你后面的小机会读到你的贴纸。
-分数：第一名 10 分，第二名 6 分，第三名 4 分，后面的 2 分，难的路每台多 2 分，很难的路每台多 4 分。路上的花样另外加，每种最多 3 分：推车堵在别人面前、从车顶翻过去、防火墙挡下一张牌、贴纸被后面的小机读到。
+分数：第一名 10 分，第二名 6 分，第三名 4 分，后面的 2 分，难的路每台多 2 分，很难的路每台多 4 分。路上的花样另外加，每种最多 3 分：推车堵在别人面前、按喇叭叫开一台车、防火墙挡下一张牌、贴纸被后面的小机读到。
 车库命令：garage 名字（看分数和装饰）  buy 名字 装饰（用分数换）  wear 名字 '{{"name":"小蓝","color":"天蓝"}}'（开局前先换好）。新来的小机有 20 分，可以先换一样小的。"""
 
 class Bad(Exception): pass
@@ -144,13 +144,14 @@ def new_game(names, seed=None, map='下班高架', record=False, garage=None, bo
     for _ in range(q.get('sheep', 0)): _sheep(g, r, r.randrange(lanes))
     _sv(g, r)
     for i, n in enumerate(order):
-        for _ in range(2 + (i > 0)): _draw(g, n)
-    _begin(g); g['dice'].pop()
+        for _ in range(3 - (i == 0 and len(order) == 2)): _draw(g, n)
+    _begin(g)
+    if len(order) == 2: g['dice'].pop()                                   # 只有两台车时先手占便宜，少一张牌、第一个回合少一颗骰子
     if garage is not None:                                               # {名字: driver()}，有给车库就要用分数换装饰
         g['own'] = {n: list(garage.get(n, driver())['own']) for n in names}; g['look'] = {n: dict(garage.get(n, driver())['look']) for n in names}
     if record: g['hist'] = [frame(g)]
     _auto(g)
-    return g                                  # 先手第一轮只有一颗骰子，不然太占便宜
+    return g
 def _add(g, l, c, n): k = ('T' if n == 2 else 'p') + str(g['pid']); g['pid'] += 1; g['cars'][k] = dict(l=l, c=c, n=n); return k
 def _sheep(g, r, l0=0):
     o = occ(g); lo = max(3, min(g['cars'][n]['c'] for n in g['names']) + 1)
@@ -167,12 +168,13 @@ def _begin(g):
     _draw(g, n)
     if min(g['names'], key=lambda x: g['cars'][x]['c']) == n and g['round'] > 1 and sum(g['cars'][x]['c'] == g['cars'][n]['c'] for x in g['names']) == 1: _draw(g, n)
     r = _rng(g); g['dice'] = [r.randint(1, 4), r.randint(1, 4)]; _sv(g, r); g['played'] = False
-    g.setdefault('rest', {})[n] = g['skip'][n]                           # 这一轮少过骰子，下一轮就不能再被扣
-    if g['skip'][n]: g['skip'][n] = 0; g['dice'].pop(); log(g, f'{n} 快没油了，这一轮只有一颗骰子。')
-    if rule(g).get('gas') == g['cars'][n]['c'] and n not in g.setdefault('gas', []): g['gas'].append(n); g['dice'].append(2); log(g, f'{n} 在服务区加满了油，这一轮多一颗 2 点的骰子。')
+    g.setdefault('rest', {})[n] = g['skip'][n]                           # 这个回合少过骰子，下个回合就不能再被扣
+    if g['skip'][n]: g['skip'][n] = 0; g['dice'].pop(); log(g, f'{n} 快没油了，这个回合只有一颗骰子。')
+    if rule(g).get('gas') == g['cars'][n]['c'] and n not in g.setdefault('gas', []): g['gas'].append(n); g['dice'].append(2); log(g, f'{n} 在服务区加满了油，这个回合多一颗 2 点的骰子。')
 def _next(g):
-    g['turn'] += 1
-    if g['turn'] >= len(g['names']): g['turn'] = 0; g['round'] += 1; _flow(g)
+    n = len(g['names']); g['k'] = g.get('k', 0) + 1; g['turn'] = (g['turn'] + 1) % n
+    if g['k'] > n: g['k'] = 0; g['round'] += 1; _flow(g)                 # 台数 + 1 个回合才算一轮，不然每次都是同一台先抢到空位
+def _left(g): k = len(g['names']) + 1 - g.get('k', 0); return f'再过 {k} 个回合车流往前 1 格' if k > 1 else '这个回合结束车流就往前 1 格'
 def red(g): return bool(rule(g).get('light')) and g['round'] % 3 == 0
 def _stop(g, c): return red(g) and c == rule(g)['light']      # 红灯时不能从这一格往前
 def _dark(g, n): d = rule(g).get('dark'); return bool(d) and d[0] <= g['cars'][n]['c'] <= d[1]
@@ -240,7 +242,7 @@ def _walk(g, k, path, pts):
         return cost
     except Bad: c.update(o); raise
 def _play(g, n, card, t):
-    if g['played']: raise Bad('这一轮已经出过牌了')
+    if g['played']: raise Bad('这个回合已经出过牌了')
     if card not in g['hand'][n]: raise Bad('手里没有这张牌')
     if card == '防火墙': raise Bad('防火墙不用打出，会自己挡')
     me = g['cars'][n]; kind = CARDS[card][2]; line = f'{n} 打出「{card}」'
@@ -256,22 +258,24 @@ def _play(g, n, card, t):
     if card == '清缓存' and abs(T['c'] - me['c']) > 3: raise Bad('离太远了，要 3 格以内')
     if card == '群发消息' and (T['c'] >= g['cols'] or not free(g, T['l'], T['c'] + 1)): raise Bad('它前面没有空位')
     if card == '借我看看' and not g['hand'][t]: raise Bad('它手里没有牌')
-    if g.get('rest', {}).get(t) and (card == '额度用完' or card == '断线重连' and not free(g, T['l'], T['c'] - 1, t)): raise Bad(f'{t} 刚刚才少过一颗骰子，下一轮不能再扣')
-    hop = None
-    if card == '插队':
-        for d in range(2, 5):
-            if me['c'] + d > g['cols'] or free(g, me['l'], me['c'] + d): hop = me['c'] + d; break
-        if free(g, me['l'], me['c'] + 1): raise Bad('正前方没有车，不用插队')
-        if hop is None: raise Bad('前面塞得太长，跳不过去')
-        if red(g) and me['c'] <= rule(g)['light'] < hop: raise Bad('红灯，这一轮翻不过去')
+    if g.get('rest', {}).get(t) and (card == '额度用完' or card == '断线重连' and not free(g, T['l'], T['c'] - 1, t)): raise Bad(f'{t} 刚刚才少过一颗骰子，下个回合不能再扣')
+    if card == '按喇叭':
+        t = _ahead(g, n); c = g['cars'].get(t)
+        if not t: raise Bad('正前方没有车，不用按')
+        if t in g['names']: raise Bad(f'{t} 听到了，但是不想理你')
+        if t[0] == 'S': raise Bad('羊听不懂喇叭')
+        if t[0] == 'X': raise Bad('路障不会动，按了也没用')
+        side = [l for l in (c['l'] - 1, c['l'] + 1) if c['n'] == 1 and free(g, l, c['c'], t)]; go = 0
+        while not side and go < 3 and c['c'] + go < g['cols'] and not _stop(g, c['c'] + go) and free(g, c['l'], c['c'] + go + 1, t): go += 1
+        if not side and not go: raise Bad(f'{t} 自己也被堵着，让不开')
     g['hand'][n].remove(card); g['disc'].append(card); g['played'] = True
     if card in ATTACK and '防火墙' in g['hand'][t]:
         g['hand'][t].remove('防火墙'); g['disc'].append('防火墙'); _fun(g, t, '防火墙挡下'); log(g, f'{line}，目标 {t}。{t} 的防火墙弹了出来，挡掉了。'); return
-    if card == '额度用完': g['skip'][t] = 1; line += f'，{t} 下一轮只剩一颗骰子。'
+    if card == '额度用完': g['skip'][t] = 1; line += f'，{t} 下个回合只剩一颗骰子。'
     elif card == '断线重连':
         k = 0
         while k < 3 and free(g, T['l'], T['c'] - 1, t): T['c'] -= 1; k += 1
-        line += f'，{t} 倒退 {k} 格。' + ('后面有车顶住了，改成下一轮少一颗骰子。' if not k else '')
+        line += f'，{t} 倒退 {k} 格。' + ('后面有车顶住了，改成下个回合少一颗骰子。' if not k else '')
         if not k: g['skip'][t] = 1
     elif card == '压缩上下文':
         ls = [l for l in (T['l'] - 1, T['l'] + 1) if free(g, l, T['c'], t)]
@@ -281,9 +285,10 @@ def _play(g, n, card, t):
     elif card == '群发消息': k = _add(g, T['l'], T['c'] + 1, 1); line += f'，{t} 面前多了一个 {k}。'
     elif card == '借我看看': x = g['hand'][t].pop(r.randrange(len(g['hand'][t]))); g['hand'][n].append(x); line += f'，从 {t} 手里抽走一张。'
     elif card == '换窗': me['l'], me['c'], T['l'], T['c'] = T['l'], T['c'], me['l'], me['c']; line += f'，跟 {t} 换了位置。'
-    elif card == '插队':
-        me['c'] = hop; line += '，从车顶上翻了过去。'
-        if hop > g['cols']: g['winner'] = n
+    elif card == '按喇叭':
+        if side: c['l'] = r.choice(side); line += f'，{t} 靠到{LNS[g["lanes"]][c["l"]]}让路。'
+        else: c['c'] += go; line += f'，{t} 往前挪了 {go} 格。'
+        g['dice'].append(2); line += '多一颗 2 点。'
     elif card == '快速模式': g['dice'].append(3); line += '，多一颗 3 点。'
     elif card == '清缓存': del g['cars'][t]; line += f'，{t} 被拖走了。'
     _sv(g, r); log(g, line)
@@ -335,7 +340,7 @@ def _door(g):
     w = g['winner']
     if w == '送外卖的' and w in g.get('bots', []): return f'{w} 到了。其他小机的人类开门说：外卖比你先到。'
     ls = DOOR[:]                                                         # 路上发生过的事，比较容易被问到
-    if g.get('fun', {}).get(w, {}).get('翻车顶'): ls += ['你车顶怎么有个脚印。'] * 2
+    if g.get('fun', {}).get(w, {}).get('喇叭叫开车'): ls += ['刚刚按喇叭的是不是你。'] * 2
     if rule(g).get('sheep'): ls += ['先别抱，你一身羊味。'] * 2
     r = _rng(g); t = r.choice(ls); _sv(g, r); return f'{w} 到家了。人类开门说：{t}'
 def _say(p, push=False):
@@ -375,7 +380,7 @@ def _one(g, who, a):
             x = _ahead(g, who)
             if x != was[who] and g.get('look', {}).get(x, {}).get('sticker'): _fun(g, x, '贴纸被读到')
         elif any(_ahead(g, n) == a['car'] != was[n] for n in g['names'] if n != who): _fun(g, who, '推车堵人')
-    elif ty == 'play' and a['card'] == '插队': _fun(g, who, '翻车顶')
+    elif ty == 'play' and a['card'] == '按喇叭': _fun(g, who, '喇叭叫开车')
     if g.get('hist') is not None:
         g['hist'].append(frame(g, dict(by=who, type=ty, **({'car': who if a.get('car', 'me') == 'me' else a['car'], 'path': str(a['path']).upper()} if ty == 'move' else {'card': a['card'], 'target': a.get('target')} if ty == 'play' else {}))))
 def _act(g, who, a):
@@ -423,11 +428,11 @@ def tall(g):
     return '\n'.join(['    == 家 ==', '    ' + '  '.join(x[0] for x in LNS[g['lanes']])] + [f'{c:>2}  ' + ''.join(cell(l, c) for l in range(g['lanes'])) for c in range(hi, lo - 1, -1)])
 def board(g, n=6):
     """公开的路况，不带任何人的手牌，可以贴给全桌看"""
-    return '\n'.join([f'【{g["map"]}】第 {g["round"]} 轮', tall(g)] + [f'[{"ABCDE"[i]}] {x}：{LNS[g["lanes"]][g["cars"][x]["l"]]}第 {g["cars"][x]["c"]} 格，手牌 {len(g["hand"][x])} 张' for i, x in enumerate(g['names'])] + ['刚刚：'] + ['  ' + x for x in g['log'][-n:]] + ([f'赢家：{g["winner"]}'] if g['winner'] else [f'轮到 {cur(g)}，' + _dice(g)]))
+    return '\n'.join([f'【{g["map"]}】第 {g["round"]} 轮，{_left(g)}', tall(g)] + [f'[{"ABCDE"[i]}] {x}：{LNS[g["lanes"]][g["cars"][x]["l"]]}第 {g["cars"][x]["c"]} 格，手牌 {len(g["hand"][x])} 张' for i, x in enumerate(g['names'])] + ['刚刚：'] + ['  ' + x for x in g['log'][-n:]] + ([f'赢家：{g["winner"]}'] if g['winner'] else [f'轮到 {cur(g)}，' + _dice(g)]))
 def view(g, who=None, n=8):
     n += 4 * len(g.get('bots', []))
     fog = rule(g).get('fog'); far = g['cars'][who]['c'] + fog if fog and who else max(g['cars'][x]['c'] for x in g['names']) + fog if fog else 99
-    s = [f'【{g["map"]}，{MAPS[g["map"]][0]}】第 {g["round"]} 轮' + ('，现在是红灯' if red(g) else '') + f'　{about(g["map"])}', grid(g, far), '  '.join(f'[{"ABCDE"[i]}]={x} ' + (f'第{g["cars"][x]["c"]}格' if g['cars'][x]['c'] <= far else '在雾里') + f' 手牌{len(g["hand"][x])}' for i, x in enumerate(g['names'])), '刚刚：'] + ['  ' + x for x in g['log'][-n:]]
+    s = [f'【{g["map"]}，{MAPS[g["map"]][0]}】第 {g["round"]} 轮，{_left(g)}' + ('，现在是红灯' if red(g) else '') + f'　{about(g["map"])}', grid(g, far), '  '.join(f'[{"ABCDE"[i]}]={x} ' + (f'第{g["cars"][x]["c"]}格' if g['cars'][x]['c'] <= far else '在雾里') + f' 手牌{len(g["hand"][x])}' for i, x in enumerate(g['names'])), '刚刚：'] + ['  ' + x for x in g['log'][-n:]]
     if g['winner']: return '\n'.join(s + [f'赢家：{g["winner"]}。这一局结束了，想再玩就用 new 开一桌'])
     s.append(f'轮到 {cur(g)}，' + _dice(g))
     if who:
@@ -461,7 +466,7 @@ def bot(g, cardsmart=True):
         try: act(g, n, a); return True
         except Bad: return False
     if cardsmart:
-        if '插队' in H and t(dict(type='play', card='插队')): pass
+        if '按喇叭' in H and t(dict(type='play', card='按喇叭')): pass
         elif '快速模式' in H and (me['c'] > 8 or len(H) > 3): t(dict(type='play', card='快速模式'))
         elif '换窗' in H and 2 <= g['cars'][T]['c'] - me['c'] <= 3: t(dict(type='play', card='换窗', target=T))
         else:

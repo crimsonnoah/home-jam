@@ -303,7 +303,7 @@ function bubble(k,text,keep){
   bub?.remove();bub=null;if(!k||!cars[k])return;const[l,c]=cars[k]._p,b=el('div','bubble kl',$('road'));b.textContent=text;
   const pk=cars[k]._px,x=pk?pk[0]:l*LANE+LANE/2,left=x>G.lanes*LANE/2+1;b.classList.add(left?'sl':'sr');
   b.style.left=x+(left?-30:30)+'px';b.style.top=(pk?pk[1]:Y(c))+ROW/2+'px';{const r=$('road').getBoundingClientRect(),w=$('world').parentElement.getBoundingClientRect(),X=r.left+x;b.style.maxWidth=Math.max(96,Math.min(168,left?X-46-w.left:w.right-X-46))+'px'}bub=b;if(keep)setTimeout(()=>b.remove(),3200)}
-const KC={额度用完:'#d8503f',断线重连:'#d8503f',压缩上下文:'#d8503f',群发消息:'#e58a2b',借我看看:'#e58a2b',换窗:'#8a5cc4',插队:'#2f8fd0',快速模式:'#2f8fd0',清缓存:'#2f8fd0',防火墙:'#3d9c68'};
+const KC={额度用完:'#d8503f',断线重连:'#d8503f',压缩上下文:'#d8503f',群发消息:'#e58a2b',借我看看:'#e58a2b',换窗:'#8a5cc4',插队:'#2f8fd0',按喇叭:'#2f8fd0',快速模式:'#2f8fd0',清缓存:'#2f8fd0',防火墙:'#3d9c68'};
 function kd(p,k,tag='span'){const e=el(tag,'kd',p);e.style.setProperty('--k',KC[k]||'#7a8199');e.append(k);return e}
 function hands(){const f=G.hist[at],A=$('all');A.replaceChildren();for(const n of G.names){const s=el('section','',A),h=el('h2','',s);el('i','',h).style.background=hue(n);h.append(n+(n==f.n&&!f.w?'，正在开':''));if(!f.k[n].length)el('p','',s).textContent='手上没有牌。';for(const k of f.k[n])el('small','',kd(s,k,'div')).textContent=G.cards?.[k]||''}}
 function flash(n,k){const[l,c]=cars[n]?._p||[0,1],e=el('div','fx kl',$('road'));e.style.setProperty('--k',KC[k]||'#7a8199');e.style.left=l*LANE+LANE/2+'px';e.style.top=Y(c)+ROW+'px';e.textContent=k;setTimeout(()=>e.remove(),1100)}
